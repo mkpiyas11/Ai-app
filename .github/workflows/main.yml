@@ -21,9 +21,18 @@ jobs:
           if [ ! -d www ]; then
             mkdir -p www
             for f in index.html app.js styles.css sw.js icon.svg manifest.json; do
-              [ -f "$f" ] && cp "$f" www/
+              if [ -f "$f" ]; then
+                cp "$f" www/
+              fi
             done
           fi
+          if [ ! -f www/index.html ]; then
+            FOUND=$(find . -maxdepth 3 -name "index.html" -not -path "./www/*" | head -n 1)
+            if [ -n "$FOUND" ]; then
+              cp -r "$(dirname "$FOUND")"/* www/
+            fi
+          fi
+          ls -la www/
       - name: Setup Capacitor Project
         run: |
           if [ ! -f package.json ]; then
@@ -41,8 +50,12 @@ jobs:
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if [ -f "$MANIFEST" ]; then
-            grep -q "RECORD_AUDIO" "$MANIFEST" || sed -i 's/<application/<uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <application/' "$MANIFEST"
-            grep -q "CAMERA" "$MANIFEST" || sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <application/' "$MANIFEST"
+            if ! grep -q "RECORD_AUDIO" "$MANIFEST"; then
+              sed -i 's/<application/<uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <application/' "$MANIFEST"
+            fi
+            if ! grep -q "CAMERA" "$MANIFEST"; then
+              sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <application/' "$MANIFEST"
+            fi
           fi
       - name: Build Debug APK
         run: |
@@ -54,4 +67,3 @@ jobs:
         with:
           name: app-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
