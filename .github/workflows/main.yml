@@ -16,6 +16,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Prepare www folder
+        run: |
+          if [ ! -d www ]; then
+            mkdir -p www
+            for f in index.html app.js styles.css sw.js icon.svg manifest.json; do
+              [ -f "$f" ] && cp "$f" www/
+            done
+          fi
       - name: Setup Capacitor Project
         run: |
           if [ ! -f package.json ]; then
