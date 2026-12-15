@@ -20,6 +20,11 @@ jobs:
         run: |
           if [ ! -d www ]; then
             mkdir -p www
+            for z in *.zip; do
+              if [ -f "$z" ]; then
+                unzip -q -o "$z" -d www/
+              fi
+            done
             for f in index.html app.js styles.css sw.js icon.svg manifest.json; do
               if [ -f "$f" ]; then
                 cp "$f" www/
@@ -67,3 +72,4 @@ jobs:
         with:
           name: app-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
